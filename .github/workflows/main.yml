@@ -1,27 +1,38 @@
-name: Release
+name: Build Plugin
 
 on:
   push:
-    tags:
-      - 'v*'
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  release:
+  build:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
           cache: maven
 
       - name: Build
-        run: mvn clean package
+        run: mvn -B clean package
 
-      - name: Create Release
-        uses: softprops/action-gh-release@v2
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
         with:
-          files: target/*.jar
+          name: Fsixel
+          path: target/*.jar
+          if-no-files-found: error
