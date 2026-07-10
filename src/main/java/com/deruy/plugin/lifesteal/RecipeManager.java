@@ -5,7 +5,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.RecipeChoice;
 import org.bukkit.inventory.ShapedRecipe;
 
 /**
@@ -98,9 +97,10 @@ public class RecipeManager {
         ShapedRecipe updated = new ShapedRecipe(key, shaped.getResult());
         updated.shape(shaped.getShape());
         for (var entry : shaped.getIngredientMap().entrySet()) {
-            updated.setIngredient(entry.getKey(), entry.getValue() == null
-                    ? new RecipeChoice.MaterialChoice(material)
-                    : entry.getValue());
+            ItemStack ingredient = entry.getValue() == null
+                    ? new ItemStack(material)
+                    : entry.getValue();
+            updated.setIngredient(entry.getKey(), ingredient);
         }
         updated.setIngredient(slot, material);
         Bukkit.addRecipe(updated);
